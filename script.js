@@ -450,18 +450,23 @@
 
       if (seekableEnd + 0.25 >= safeTarget) {
         pendingSeek = null;
+        player.classList.remove("is-preparing-seek");
         audio.currentTime = safeTarget;
         setProgressVisual(progress.value, safeTarget);
       } else {
-        pendingSeek = {
+        const seek = {
           index: currentTrackIndex,
-          time: safeTarget,
-          resume: !audio.paused
+          time: safeTarget
         };
+        pendingSeek = seek;
         player.classList.add("is-preparing-seek");
         setProgressVisual(progress.value, safeTarget);
-        primeTrackSource(currentTrackIndex, true).then((blobUrl) => {
-          if (blobUrl || !pendingSeek || pendingSeek.index !== currentTrackIndex) return;
+        loadSeekableSource(seek.index).then((blobUrl) => {
+          if (pendingSeek !== seek) return;
+          if (blobUrl && audio.currentSrc !== blobUrl) {
+            upgradeCurrentSource(seek, blobUrl);
+            return;
+          }
           pendingSeek = null;
           isSeeking = false;
           player.classList.remove("is-preparing-seek");
@@ -482,59 +487,43 @@
     musicMute.setAttribute("aria-label", audio.muted ? "Включить звук" : "Выключить звук");
   }
 
-  function upgradeCurrentSource(index, blobUrl) {
-    if (currentTrackIndex !== index || audio.currentSrc === blobUrl) return;
-
-    const queuedSeek = pendingSeek?.index === index ? pendingSeek : null;
-    const restorePosition = queuedSeek?.time ?? (Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
-    const shouldResume = queuedSeek?.resume ?? (!audio.paused && siteEntered);
+  function upgradeCurrentSource(seek, blobUrl) {
+    const shouldResume = !audio.paused;
     const token = ++sourceToken;
 
     audio.src = blobUrl;
-    audio.dataset.trackIndex = String(index);
     audio.load();
 
     const restore = () => {
-      if (token !== sourceToken || currentTrackIndex !== index) return;
-      const safePosition = Math.min(restorePosition, Math.max(0, audio.duration - 0.05));
+      if (token !== sourceToken || pendingSeek !== seek) return;
+      const safePosition = Math.min(seek.time, Math.max(0, audio.duration - 0.05));
       if (safePosition > 0) audio.currentTime = safePosition;
-      if (queuedSeek && pendingSeek?.index === index) pendingSeek = null;
+      pendingSeek = null;
       isSeeking = false;
       player.classList.remove("is-preparing-seek");
-      const percent = audio.duration ? (safePosition / audio.duration) * 100 : 0;
-      setProgressVisual(percent, safePosition);
-      if (shouldResume) playAudio(false);
+      syncProgressFromAudio();
     };
 
     if (audio.readyState >= 1) restore();
     else audio.addEventListener("loadedmetadata", restore, { once: true });
+    if (shouldResume) playAudio(false);
   }
 
-  function primeTrackSource(index, upgradeWhenReady = false) {
+  function loadSeekableSource(index) {
     if (window.location.protocol === "file:") return Promise.resolve(null);
-    if (blobSources.has(index)) {
-      const blobUrl = blobSources.get(index);
-      if (upgradeWhenReady) upgradeCurrentSource(index, blobUrl);
-      return Promise.resolve(blobUrl);
-    }
-    if (blobRequests.has(index)) {
-      const pending = blobRequests.get(index);
-      if (!upgradeWhenReady) return pending;
-      return pending.then((blobUrl) => {
-        if (blobUrl && currentTrackIndex === index) upgradeCurrentSource(index, blobUrl);
-        return blobUrl;
-      });
-    }
+    if (blobSources.has(index)) return Promise.resolve(blobSources.get(index));
+    if (blobRequests.has(index)) return blobRequests.get(index);
 
-    const request = fetch(tracks[index].src, { cache: "force-cache" })
+    // Only download a whole file when the server cannot seek to the requested time.
+    const request = fetch(tracks[index].src)
       .then((response) => {
-        if (!response.ok) throw new Error(`Audio request failed: ${response.status}`);
+        if (response.status !== 200 || response.headers.get("content-type")?.startsWith("text/html")) return null;
         return response.blob();
       })
       .then((blob) => {
+        if (!blob?.size) return null;
         const blobUrl = URL.createObjectURL(blob);
         blobSources.set(index, blobUrl);
-        if (upgradeWhenReady && currentTrackIndex === index) upgradeCurrentSource(index, blobUrl);
         return blobUrl;
       })
       .catch(() => null)
@@ -544,56 +533,62 @@
     return request;
   }
 
-  async function prefetchPlaylist() {
-    for (let index = 0; index < tracks.length; index += 1) {
-      if (index !== currentTrackIndex) await primeTrackSource(index, false);
-    }
-  }
-
-  function initializeAudioGraph() {
-    if (audioContext || audioGraphUnavailable) return;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) {
-      audioGraphUnavailable = true;
-      return;
-    }
-
-    try {
-      audioContext = new AudioContextClass();
-      analyser = audioContext.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.82;
-      frequencyData = new Uint8Array(analyser.frequencyBinCount);
-      mediaSource = audioContext.createMediaElementSource(audio);
-      mediaSource.connect(analyser);
-      analyser.connect(audioContext.destination);
-    } catch (error) {
-      audioGraphUnavailable = true;
-      analyser = null;
-      frequencyData = null;
-    }
-  }
-
   async function resumeAudioGraph() {
-    initializeAudioGraph();
-    if (audioContext?.state === "suspended") {
+    if (audioGraphUnavailable) return;
+    if (!audioContext) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        audioGraphUnavailable = true;
+        return;
+      }
+      try {
+        audioContext = new AudioContextClass();
+      } catch (error) {
+        audioGraphUnavailable = true;
+        return;
+      }
+    }
+
+    if (audioContext.state !== "running") {
       try {
         await audioContext.resume();
       } catch (error) {
-        // Native audio playback still works when the visual analyser is unavailable.
+        return;
       }
+    }
+    if (audioGraphUnavailable || mediaSource || audioContext.state !== "running") return;
+
+    // Leave the element's native output alone until the audio graph is running.
+    try {
+      const nextAnalyser = audioContext.createAnalyser();
+      nextAnalyser.fftSize = 256;
+      nextAnalyser.smoothingTimeConstant = 0.82;
+      const nextFrequencyData = new Uint8Array(nextAnalyser.frequencyBinCount);
+      mediaSource = audioContext.createMediaElementSource(audio);
+      mediaSource.connect(audioContext.destination);
+      mediaSource.connect(nextAnalyser);
+      analyser = nextAnalyser;
+      frequencyData = nextFrequencyData;
+    } catch (error) {
+      audioGraphUnavailable = true;
     }
   }
 
   async function playAudio(showError = true) {
-    await resumeAudioGraph();
     try {
-      await audio.play();
+      // Start playback directly in the click handler, without waiting for the visualizer.
+      const playback = audio.play();
+      void resumeAudioGraph();
+      await playback;
       syncPlayer();
       return true;
     } catch (error) {
       syncPlayer();
-      if (showError) showToast("Браузер заблокировал звук — нажмите Play");
+      if (showError && error.name !== "AbortError") {
+        showToast(error.name === "NotAllowedError"
+          ? "Браузер заблокировал звук — нажмите Play"
+          : "Не удалось воспроизвести музыкальный файл");
+      }
       return false;
     }
   }
@@ -682,7 +677,6 @@
       restartSignalField();
       if (play) playAudio();
       if (announce) showToast(`${track.artist} — ${track.title}`);
-      if (!blobSources.has(normalizedIndex)) primeTrackSource(normalizedIndex, true);
     }
   }
 
@@ -693,9 +687,7 @@
     enterButton.disabled = true;
     gate.inert = true;
 
-    initializeAudioGraph();
-    playAudio(false);
-    prefetchPlaylist();
+    playAudio();
     gate.classList.add("is-leaving");
     body.classList.add("is-ready");
     body.classList.remove("is-locked");
@@ -831,23 +823,7 @@
     switchTrack(currentTrackIndex + 1, { play: true, announce: false });
   });
 
-  audio.addEventListener("loadedmetadata", () => {
-    duration.textContent = formatTime(audio.duration);
-    if (pendingSeek?.index === currentTrackIndex && audio.seekable.length) {
-      const seekableEnd = audio.seekable.end(audio.seekable.length - 1);
-      if (seekableEnd + 0.25 >= pendingSeek.time) {
-        const queuedSeek = pendingSeek;
-        pendingSeek = null;
-        audio.currentTime = queuedSeek.time;
-        isSeeking = false;
-        player.classList.remove("is-preparing-seek");
-        setProgressVisual((queuedSeek.time / audio.duration) * 100, queuedSeek.time);
-        if (queuedSeek.resume && audio.paused) playAudio(false);
-        return;
-      }
-    }
-    syncProgressFromAudio();
-  });
+  audio.addEventListener("loadedmetadata", syncProgressFromAudio);
 
   audio.addEventListener("durationchange", () => {
     duration.textContent = formatTime(audio.duration);
@@ -1179,7 +1155,6 @@
   playlistTrackCount.setAttribute("aria-label", `${playlistCountText} — скрытый сигнал плейлиста`);
   switchTrack(0, { play: false, announce: false, initial: true });
   audio.dataset.trackIndex = "0";
-  primeTrackSource(0, true);
   restartSignalField();
   syncPlayer();
   setProgressVisual(0, 0);
