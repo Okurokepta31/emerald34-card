@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ru" data-theme="mayanari">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050807">
+  <meta name="description" content="Личная страница Emerald34 — Steam, Discord и TikTok.">
+  <title>Emerald34 — Private profile</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23050807'/%3E%3Cpath d='M15 14h35v9H25v5h20v8H25v5h25v9H15z' fill='%2368f5a8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=thirteen-tracks-entry">
+</head>
+<body class="is-locked">
+  <canvas class="signal-canvas" id="signalCanvas" aria-hidden="true"></canvas>
+  <div class="background" aria-hidden="true">
+    <div class="background__grid"></div>
+    <div class="background__flare background__flare--one"></div>
+    <div class="background__flare background__flare--two"></div>
+    <div class="background__wave"></div>
+    <div class="background__scanlines"></div>
+    <div class="background__noise"></div>
+  </div>
+  <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
+
+  <section class="gate" id="gate" aria-labelledby="gateTitle">
+    <div class="gate__frame">
+      <div class="gate__meta">
+        <span>PRIVATE NODE</span>
+        <button class="easter-hotspot" type="button" data-easter-peek="boykisser-clear.png" aria-label="034 // READY — скрытый сигнал" aria-controls="easterPeek" aria-expanded="false">034 // READY</button>
+      </div>
+
+      <div class="gate__content">
+        <h1 class="gate__title" id="gateTitle" data-text="EMERALD34" aria-label="Emerald34">EMERALD34</h1>
+
+        <button class="enter-button" id="enterButton" type="button">
+          <span class="enter-button__label">Войти</span>
+          <span class="enter-button__arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+
+      <div class="gate__track">
+        <span class="gate__track-dot" aria-hidden="true"></span>
+        <span id="gateTrackText">PLAYLIST // 13 TRACKS</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="site" id="site" aria-hidden="true">
+    <header class="topbar">
+      <a class="wordmark" href="#profile" aria-label="E34 — Emerald34, наверх">
+        <span class="wordmark__bracket">[</span>
+        <span>E34</span>
+        <span class="wordmark__bracket">]</span>
+      </a>
+
+      <button class="live-status" id="easterGalleryTrigger" type="button" aria-label="REC — секретная коллекция" aria-haspopup="dialog" aria-controls="easterGallery">
+        <span class="live-status__dot" aria-hidden="true"></span>
+        <span>REC // EMERALD34</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="profile" id="profile">
+        <article class="identity">
+          <p class="section-code"><span>01</span> / PROFILE</p>
+
+          <h2 class="identity__name" aria-label="Emerald34">
+            <span class="identity__word">EMERALD</span><button class="identity__number" id="identityCode" type="button" aria-label="34 — переключить скрытую букву R" aria-pressed="false">34</button>
+          </h2>
+
+          <div class="identity__statement">
+            <button class="identity__statement-label easter-hotspot" type="button" data-easter-peek="boykisser-gold.png" aria-label="STATUS — скрытый сигнал профиля" aria-controls="easterPeek" aria-expanded="false">STATUS</button>
+            <p>Запривачен<span class="terminal-caret" aria-hidden="true">_</span></p>
+          </div>
+        </article>
+
+        <aside class="contacts" id="contacts" aria-labelledby="contactsTitle">
+          <div class="contacts__header">
+            <div>
+              <p class="section-code"><span>02</span> / CONNECTIONS</p>
+              <h2 class="visually-hidden" id="contactsTitle">Контакты Emerald34</h2>
+            </div>
+            <button class="contacts__count easter-hotspot" type="button" data-easter-peek="boykisser-tall.png" aria-label="03 — скрытый сигнал в контактах" aria-controls="easterPeek" aria-expanded="false">03</button>
+          </div>
+
+          <div class="contact-list">
+            <a class="contact-card" href="https://steamcommunity.com/id/Emerald34/" target="_blank" rel="noopener noreferrer">
+              <span class="contact-card__index">01</span>
+              <span class="contact-card__body">
+                <span class="contact-card__service">Steam</span>
+                <span class="contact-card__value">steamcommunity.com/id/Emerald34</span>
+              </span>
+              <span class="contact-card__action" aria-hidden="true">↗</span>
+            </a>
+
+            <button class="contact-card" id="copyDiscord" type="button" data-copy="degshipcaptaindeg">
+              <span class="contact-card__index">02</span>
+              <span class="contact-card__body">
+                <span class="contact-card__service">Discord</span>
+                <span class="contact-card__value">degshipcaptaindeg</span>
+              </span>
+              <span class="contact-card__action contact-card__action--copy" aria-hidden="true"></span>
+            </button>
+
+            <a class="contact-card" href="https://www.tiktok.com/@emerald34_" target="_blank" rel="noopener noreferrer">
+              <span class="contact-card__index">03</span>
+              <span class="contact-card__body">
+                <span class="contact-card__service">TikTok</span>
+                <span class="contact-card__value">@emerald34_</span>
+              </span>
+              <span class="contact-card__action" aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div class="contacts__footer" aria-hidden="true">
+            <span>ENCRYPTED CONNECTION</span>
+            <span class="contacts__footer-line"></span>
+            <span>34</span>
+          </div>
+        </aside>
+
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>EMERALD34 // PRIVATE PROFILE</span>
+      <button class="footer__mark" id="easterTrigger" type="button" aria-label="◆ — скрытый сигнал">◆</button>
+      <span>END OF TRANSMISSION</span>
+    </footer>
+
+    <div class="easter-layer" id="easterLayer" aria-hidden="true"></div>
+
+    <dialog class="easter-gallery" id="easterGallery" aria-labelledby="easterGalleryTitle">
+      <form method="dialog" class="easter-gallery__header">
+        <h2 id="easterGalleryTitle">Бойкиссеры</h2>
+        <button class="easter-gallery__close" type="submit" aria-label="Закрыть коллекцию" autofocus>×</button>
+      </form>
+      <div class="easter-gallery__grid" id="easterGalleryGrid"></div>
+    </dialog>
+
+    <section class="music-player" id="musicPlayer" aria-label="Музыкальный плеер">
+      <div class="music-player__playlist" id="playlistPanel" aria-hidden="true" inert>
+        <div class="music-player__playlist-head">
+          <span>PLAYLIST</span>
+          <button class="easter-hotspot" id="playlistTrackCount" type="button" data-easter-peek="boykisser-pride.png" data-peek-side="above" aria-label="13 TRACKS — скрытый сигнал плейлиста" aria-controls="easterPeek" aria-expanded="false">13 TRACKS</button>
+        </div>
+        <button class="track-option is-active" type="button" data-track="0" aria-current="true">
+          <span class="track-option__number">01</span>
+          <span class="track-option__text"><strong>Mayanari</strong><small>I Should Kill Myself</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="1">
+          <span class="track-option__number">02</span>
+          <span class="track-option__text"><strong>Deadflowers</strong><small>Wherever You Are I Miss You</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="2">
+          <span class="track-option__number">03</span>
+          <span class="track-option__text"><strong>Mabisyo</strong><small>The Breeze Freezes My Ideas</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="3">
+          <span class="track-option__number">04</span>
+          <span class="track-option__text"><strong>Sintecta</strong><small>Becoming</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="4">
+          <span class="track-option__number">05</span>
+          <span class="track-option__text"><strong>TV Girl</strong><small>Taking What's Not Yours</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="5">
+          <span class="track-option__number">06</span>
+          <span class="track-option__text"><strong>Panchiko &amp; Mei Semones</strong><small>One Car Hits Another</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="6">
+          <span class="track-option__number">07</span>
+          <span class="track-option__text"><strong>Panchiko</strong><small>Portraits</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="7">
+          <span class="track-option__number">08</span>
+          <span class="track-option__text"><strong>Макулатура</strong><small>нейт диаз</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="8">
+          <span class="track-option__number">09</span>
+          <span class="track-option__text"><strong>Panchiko</strong><small>D E A T H M E T A L</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="9">
+          <span class="track-option__number">10</span>
+          <span class="track-option__text"><strong>Radiohead</strong><small>Creep</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="10">
+          <span class="track-option__number">11</span>
+          <span class="track-option__text"><strong>Щенки</strong><small>Никаких таблеток</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="11">
+          <span class="track-option__number">12</span>
+          <span class="track-option__text"><strong>Найтивыход</strong><small>не теряй меня никогда</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+        <button class="track-option" type="button" data-track="12">
+          <span class="track-option__number">13</span>
+          <span class="track-option__text"><strong>Найтивыход</strong><small>капилляры</small></span>
+          <span class="track-option__state" aria-hidden="true">PLAY</span>
+        </button>
+      </div>
+
+      <button class="music-player__toggle" id="musicToggle" type="button" aria-label="Воспроизвести музыку">
+        <span class="music-player__play" aria-hidden="true"></span>
+        <span class="music-player__pause" aria-hidden="true"><i></i><i></i></span>
+      </button>
+
+      <div class="music-player__main">
+        <div class="music-player__title-row">
+          <span class="music-player__status"><i aria-hidden="true"></i> NOW PLAYING</span>
+          <span class="music-player__artist" id="trackArtist">Mayanari</span>
+          <button class="music-player__visualizer easter-hotspot" id="musicVisualizer" type="button" data-easter-peek="boykisser-wave.gif" data-peek-side="above" aria-label="Визуализатор — скрытый сигнал" aria-controls="easterPeek" aria-expanded="false">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </button>
+          <button class="music-player__queue" id="playlistToggle" type="button" aria-label="01/13 — открыть плейлист" aria-controls="playlistPanel" aria-expanded="false">
+            <span id="trackCounter">01/13</span>
+          </button>
+        </div>
+        <p class="music-player__track" id="trackTitle">I Should Kill Myself</p>
+        <div class="music-player__timeline">
+          <span id="currentTime">0:00</span>
+          <input id="musicProgress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Позиция трека">
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="music-player__controls">
+        <button class="music-player__skip" id="previousTrack" type="button" aria-label="Предыдущий трек">←</button>
+        <button class="music-player__skip" id="nextTrack" type="button" aria-label="Следующий трек">→</button>
+        <button class="music-player__mute" id="musicMute" type="button" aria-label="Выключить звук">
+          <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4Z"></path>
+            <path d="M16 8.5c1.4 1.7 1.4 5.3 0 7M18.8 6c3 3.4 3 8.6 0 12"></path>
+          </svg>
+          <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4Z"></path>
+            <path d="m16 9 5 6M21 9l-5 6"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <audio id="backgroundMusic" preload="metadata">
+      <source src="assets/background.mp3" type="audio/mpeg">
+      Ваш браузер не поддерживает воспроизведение аудио.
+    </audio>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="easter-peek" id="easterPeek" hidden></div>
+  <div class="visually-hidden" id="easterPeekAnnouncement" role="status"></div>
+
+  <noscript>
+    <style>
+      .gate { display: none; }
+      .site { opacity: 1; filter: none; pointer-events: auto; }
+      body { overflow: auto; }
+    </style>
+  </noscript>
+  <script src="script.js?v=thirteen-tracks"></script>
+</body>
+</html>
